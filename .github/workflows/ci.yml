@@ -94,7 +94,7 @@ jobs:
       - name: Generate PDF documentation
         run: dotnet docfx pdf docs/docfx.json --warningsAsErrors
       - name: Generate documentation artifact index
-        run: dotnet run GenerateContent.cs -- --index-only --no-serve
+        run: dotnet run scripts/GenerateContent.cs -- --index-only --no-serve
       - name: Upload documentation
         uses: actions/upload-artifact@v7
         with:
