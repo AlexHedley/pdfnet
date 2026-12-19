@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <PackageId>PdfNet</PackageId>
+    <PackageId>pdfNET-AH</PackageId>
     <Version>0.1.0</Version>
     <Description>A dependency-free .NET library for merging PDF documents.</Description>
     <PackageTags>pdf;merge;combine;dependency-free</PackageTags>
