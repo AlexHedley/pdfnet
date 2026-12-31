@@ -32,7 +32,7 @@ A dependency-free .NET 10 C# library and apps for merging PDF documents.
 - [Applications](#applications)
 - [Brand assets](#brand-assets)
 - [Build and test](#build-and-test)
-- [Local packaging, installation, and running apps](docs/README.md#pack-locally)
+- [Local build, packaging, installation, and running apps](docs/README.md#build-and-package-the-library-and-tui-locally)
 - [Architecture](docs/ARCHITECTURE.md)
 
 ## Applications
@@ -193,6 +193,9 @@ Open [`docs/marketing/one-pager.svg`](docs/marketing/one-pager.svg) for a
 print-ready product overview. The SVG artwork is editable and can be exported
 to other formats as needed.
 
+The [blog header](assets/brand/pdfnet-blog-header.png) is a wide background
+image with space for a title overlay, suitable for a Clean Blog masthead.
+
 ## Library usage
 
 For installing the NuGet package or adding a source project reference, see
@@ -234,9 +237,9 @@ selected inputs.
 
 ## Build and test
 
-See the [local packaging and installation guide](docs/README.md#pack-locally)
-to build `.nupkg` files, install the terminal tool, consume the library, and
-run or publish each app.
+See the [local build and packaging guide](docs/README.md#build-and-package-the-library-and-tui-locally)
+to build the library and TUI, create `.nupkg` files, install the terminal tool,
+consume the library, and run or publish each app.
 Run `dotnet run scripts/GenerateContent.cs` to generate and browse API docs, coverage,
 the OWASP dependency report, and app previews from one local index.
 See the [generated-content guide](docs/README.md#generate-and-browse-everything)
@@ -291,8 +294,8 @@ Pull requests build the same website but cannot deploy it.
 
 Run **Packages** manually to download self-contained terminal and folder-merge
 apps for Linux x64, Windows x64, and macOS x64/ARM64; Windows also includes WPF,
-WinForms, and WinUI archives. Packages also include the NuGet library and legacy
-compatibility package, the terminal app's global tool package, symbols, and a
+WinForms, and WinUI archives. Packages also include the NuGet library,
+the terminal app's global tool package, symbols, and a
 WASM website ZIP (with API docs and the marketing site).
 Native apps do not require a
 separate .NET installation. Extract the complete archive before running an app.
@@ -302,8 +305,12 @@ its base path automatically.
 Run **Release** from `main` with a SemVer version **without** `v` (for example
 `0.1.0` or `0.2.0-rc.1`). It validates the version, runs CI, builds every package,
 then creates an annotated `v` tag and a GitHub release with generated notes,
-all packages, and `SHA256SUMS`. Prereleases are marked as such and never become
-the latest release. Existing tags are never moved. Alternatively, push a
+all packages, and `SHA256SUMS`. The release attaches the terminal and folder-merge
+archives for each supported runtime, the three Windows desktop archives, the
+website ZIP, `PdfNet` and `PdfNet.Tui` NuGet packages, and the library symbol
+package. The release fails if any expected attachment is missing or empty.
+Prereleases are marked as such and never become the latest release. Existing tags
+are never moved. Alternatively, push a
 `v<version>` tag to run the same checks and publish a release for that commit.
 A tag created by the workflow does not trigger a second run.
 

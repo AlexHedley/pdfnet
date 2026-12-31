@@ -11,13 +11,45 @@
 Screenshots are in [`screenshots/`](screenshots/), and the VHS demo PDF is in
 [`examples/`](examples/).
 
-## Pack locally
+## Build and package the library and TUI locally
 
-Install the .NET 10 SDK, clone the repository, and run these commands from its
-root. `artifacts/` is ignored by Git. The library and terminal tool must use the
-same version.
+Install the .NET 10 SDK (10.0.400 or later within .NET 10), clone the repository,
+and run these commands from its root on Linux, macOS, or Windows. Check the
+selected SDK with `dotnet --version`: `global.json` selects .NET 10 even when a
+newer major SDK is installed. Restore needs access to the configured NuGet
+sources when dependencies are not already cached. `artifacts/` is ignored by Git.
 
-### Library NuGet package
+The repository's `NuGet.Config` clears inherited package sources and uses
+NuGet.org for restores. This prevents NU1507 when central package management
+encounters additional user-level sources, such as GitHub Packages. It does not
+change your user-level configuration. If you need a different source (for
+example, a private mirror), use your own NuGet configuration with
+`dotnet restore --configfile /path/to/NuGet.Config`, then use `--no-restore`
+when building or packing. Include all required sources in that configuration;
+if it has multiple sources, configure package source mapping as well.
+
+### Build from source
+
+```bash
+dotnet build src/PdfNet/PdfNet.csproj --configuration Release
+dotnet build src/PdfNet.Tui/PdfNet.Tui.csproj --configuration Release
+dotnet run --project src/PdfNet.Tui --configuration Release --no-build
+```
+
+The second command also builds the referenced library. The library assembly is
+`src/PdfNet/bin/Release/net10.0/PdfNet.dll`; the TUI build is under
+`src/PdfNet.Tui/bin/Release/net10.0/`. Building these projects separately
+avoids the Windows-only projects in the full solution. Omit
+`--configuration Release` (and `--no-build` for `dotnet run`) to use Debug.
+
+### Pack locally
+
+The following commands produce local NuGet packages; they do not publish them.
+`dotnet pack` restores and builds automatically. The library and terminal tool
+must use the same version. The examples below use `0.1.0`, the project default.
+They use Bash line continuations; on PowerShell, enter each command on one line.
+
+#### Library NuGet package
 
 ```bash
 dotnet pack src/PdfNet/PdfNet.csproj --configuration Release \
@@ -28,7 +60,7 @@ dotnet pack src/PdfNet/PdfNet.csproj --configuration Release \
 This creates `PdfNet.0.1.0.nupkg` and `PdfNet.0.1.0.snupkg`. The `.nupkg` is
 the installable library; `.snupkg` contains debugging symbols.
 
-### Terminal global-tool package
+#### Terminal global-tool package
 
 Pack the library above first, then pack the tool into the same directory:
 
@@ -41,6 +73,9 @@ This creates `PdfNet.Tui.0.1.0.nupkg`. The library and tool include their publis
 metadata, README, MIT license, and icon. Replace `0.1.0` consistently when
 building another version. Use a new version for changed packages to avoid
 restoring an older copy from the NuGet cache.
+
+To package a self-contained TUI executable instead of a .NET tool, see
+[Self-contained native apps](#self-contained-native-apps).
 
 ## Install and use the terminal tool
 
@@ -193,6 +228,25 @@ dotnet publish src/PdfNet.FolderMerge.cs --configuration Release \
 Use `win-x64`, `osx-x64`, or `osx-arm64` instead of `linux-x64` for the matching
 platform. Run Windows executables with their `.exe` extension. Copy the entire
 publish directory, not just the executable.
+
+To archive the TUI publish directory like the release workflow, run the matching
+command after publishing for your target runtime. For example, on Linux:
+
+```bash
+mkdir -p artifacts/packages
+tar -czf artifacts/packages/pdfnet-tui-linux-x64.tar.gz -C artifacts/apps/tui .
+```
+
+Or, after publishing for `win-x64`, on Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/packages | Out-Null
+Compress-Archive -Path "artifacts/apps/tui/*" -DestinationPath "artifacts/packages/pdfnet-tui-win-x64.zip"
+```
+
+Extract the archive on the target machine and run `PdfNet.Tui` (or
+`PdfNet.Tui.exe` on Windows). Publish each runtime to a clean output directory
+before archiving to avoid mixing files from different builds.
 
 Publish desktop apps on Windows, then run the `.exe` in each output directory:
 

@@ -64,6 +64,9 @@ jobs:
 
   packages:
     needs: version
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/packages.yml
     with:
       version: ${{ needs.version.outputs.version }}
@@ -84,6 +87,34 @@ jobs:
           pattern: packages-*
           merge-multiple: true
           path: release-assets
+      - name: Verify release assets
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        shell: bash
+        run: |
+          assets=(
+            "PdfNet.$VERSION.nupkg"
+            "PdfNet.$VERSION.snupkg"
+            "PdfNet.Tui.$VERSION.nupkg"
+            "pdfnet-website.zip"
+            "pdfnet-Wpf-win-x64.zip"
+            "pdfnet-WinForms-win-x64.zip"
+            "pdfnet-WinUI-win-x64.zip"
+          )
+          for rid in linux-x64 osx-x64 osx-arm64; do
+            for app in tui folder-merge; do
+              assets+=("pdfnet-$app-$rid.tar.gz")
+            done
+          done
+          for app in tui folder-merge; do
+            assets+=("pdfnet-$app-win-x64.zip")
+          done
+          for asset in "${assets[@]}"; do
+            if [[ ! -s "release-assets/$asset" ]]; then
+              echo "::error::Missing or empty release asset: $asset"
+              exit 1
+            fi
+          done
       - name: Generate checksums
         working-directory: release-assets
         run: sha256sum -- * > SHA256SUMS
